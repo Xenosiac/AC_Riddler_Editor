@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arkham City</title>
+<style>
+:root{--bg:#e8e8ea;--panel:#fff;--ink:#0e0e10;--mute:#5d5d63;--line:#c6c6ca;--acc:#c4122f;--ok:#33333a;--thb:#0e0e10;--thf:#f2f2f2;--rs:rgba(196,18,47,.12)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0c0e;--panel:#161619;--ink:#ececee;--mute:#9a9aa1;--line:#2c2c31;--acc:#e5243f;--ok:#c4c4cb;--thb:#26262b;--thf:#ececee;--rs:rgba(229,36,63,.16)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+.cond{font-family:"Bebas Neue","Oswald","Arial Narrow","Impact",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:400}
+.ban{position:relative;overflow:hidden;min-height:170px;color:#f4f4f5;background:linear-gradient(100deg,#0b0b0d 0%,#26262a 36%,#7c7c82 62%,var(--bg) 100%);border-bottom:4px solid var(--acc)}
+.ban svg{position:absolute;left:0;bottom:0;width:72%;height:84px;fill:#0b0b0d;opacity:.88}
+.bt{position:relative;max-width:960px;margin:0 auto;padding:26px 16px 70px}
+.kick{color:var(--acc);font-size:15px;letter-spacing:.22em}
+h1{margin:2px 0 4px;font-size:38px;line-height:1.05;color:#fff}
+.bt p{margin:0;color:#c9c9ce;max-width:560px}
+.lg{position:absolute;right:16px;top:14px;display:flex;gap:4px}
+.lg button{background:rgba(0,0,0,.5);color:#fff;border:1px solid #666;padding:3px 10px;font-size:13px}
+.lg button.on{background:var(--acc);border-color:var(--acc)}
+main{max-width:960px;margin:0 auto;padding:8px 16px 64px}
+h2{font-size:22px;margin:30px 0 8px;padding-left:10px;border-left:4px solid var(--acc)}
+p{margin:6px 0}
+.mute{color:var(--mute)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:14px 0}
+.warn{border-left:4px solid var(--acc)}
+.err{color:var(--acc);font-weight:600}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:700px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+th{font-weight:600;background:var(--thb);color:var(--thf)}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--ok)}
+td.open,td.low{color:var(--acc)}
+td.low{font-style:italic}
+td.rs{background:var(--rs);color:var(--acc);font-weight:600}
+label{cursor:pointer}
+button,.btn{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:3px;padding:8px 16px;cursor:pointer}
+button.s{background:none;color:var(--acc);padding:0 4px;text-decoration:underline;font-size:13px}
+th button.s{color:#ff8a9b}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=number]{font:inherit;width:100px;padding:4px 6px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--ink)}
+input[type=file]{max-width:100%}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<header class="ban">
+<svg viewBox="0 0 600 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 84V36h38v-6h4v6h20V12h4V0h4v12h4v26h26v-14h14v22h36V6h8v30h14V0h6v30h8v-18h6v26h30v8h18V20l10-14 10 14v26h30V26h18v22h38V14h14v32h34V30h22v20h40V40h20V22h14v28h38V30h22v54z"/></svg>
+<div class="bt"><div class="kick cond">Batman: Arkham City</div><h1 class="cond" data-i="title"></h1><p data-i="sub"></p></div>
+<div class="lg"><button data-lang="ru">RU</button><button data-lang="en">EN</button></div>
+</header>
+<main>
+<div class="box warn"><p><b data-i="w1"></b><span data-i="w2"></span></p><p class="mute" data-i="w3"></p></div>
+<div class="box"><p><b data-i="s1"></b></p><input type="file" id="f" accept=".sgd"><p id="msg" class="mute"></p></div>
+<div id="app" hidden>
+<div class="box"><p><b data-i="s2"></b></p>
+<div class="row"><label><span data-i="vc"></span> <input type="number" id="vc" value="70000" min="1"></label><label><span data-i="vh"></span> <input type="number" id="vh" value="20000" min="1"></label></div>
+<p class="mute" data-i="vn"></p></div>
+<div class="box"><p><b data-i="s3"></b></p><div id="sum"></div></div>
+<div id="tables"></div>
+<div class="box"><p><b data-i="s4"></b></p><button id="dl" data-i="dl"></button><p id="msg2" class="mute"></p><p class="mute" data-i="n4"></p></div>
+</div>
+</main>
+<script>
+//CORE-START
+function lzoDecompress(s){
+  const out=[];let ip=0,t,st;
+  const lit=n=>{for(let i=0;i<n;i++)out.push(s[ip++]);};
+  const cp=(d,l)=>{const p=out.length-d;if(p<0)throw new Error('LZO: bad distance');for(let i=0;i<l;i++)out.push(out[p+i]);};
+  t=s[ip++];
+  if(t>17){const n=t-17;lit(n);st=n<4?'next':'first';}else{ip--;st='loop';}
+  for(;;){
+    if(st==='loop'){t=s[ip++];if(t>=16)st='match';else{if(t===0){while(s[ip]===0){t+=255;ip++;}t+=15+s[ip++];}lit(t+3);st='first';}}
+    if(st==='first'){t=s[ip++];if(t>=16)st='match';else{cp(1+0x800+(t>>2)+(s[ip++]<<2),3);t&=3;st='tail';}}
+    if(st==='next'){t=s[ip++];st='match';}
+    if(st==='match'){
+      if(t>=64){const d=((t>>2)&7)+(s[ip++]<<3)+1;cp(d,(t>>5)+1);t&=3;}
+      else if(t>=32){let l=t&31;if(!l){while(s[ip]===0){l+=255;ip++;}l+=31+s[ip++];}const w=s[ip]|(s[ip+1]<<8);ip+=2;cp((w>>2)+1,l+2);t=w&3;}
+      else if(t>=16){const d0=(t&8)<<11;let l=t&7;if(!l){while(s[ip]===0){l+=255;ip++;}l+=7+s[ip++];}const w=s[ip]|(s[ip+1]<<8);ip+=2;const d=d0+(w>>2);if(d===0)return Uint8Array.from(out);cp(d+0x4000,l+2);t=w&3;}
+      else{cp(1+(t>>2)+(s[ip++]<<2),2);t&=3;}
+      st='tail';
+    }
+    if(st==='tail'){if(t===0)st='loop';else{lit(t);st='next';}}
+    if(ip>s.length+8)throw new Error('LZO: unexpected end');
+  }
+}
+// Valid LZO1X stream made only of literals (no compression), ends with the standard end marker.
+function lzoStore(d){
+  const n=d.length,o=[];
+  if(n<=238)o.push(17+n);
+  else{const k=n-18,z=Math.floor((k-1)/255),r=k-255*z;o.push(0);for(let i=0;i<z;i++)o.push(0);o.push(r);}
+  for(let i=0;i<n;i++)o.push(d[i]);
+  o.push(0x11,0,0);
+  return Uint8Array.from(o);
+}
+const be=(u,o)=>((u[o]<<24)|(u[o+1]<<16)|(u[o+2]<<8)|u[o+3])>>>0;
+const wbe=(u,o,v)=>{u[o]=v>>>24;u[o+1]=(v>>>16)&255;u[o+2]=(v>>>8)&255;u[o+3]=v&255;};
+const cat=a=>{let n=0;for(const x of a)n+=x.length;const r=new Uint8Array(n);let p=0;for(const x of a){r.set(x,p);p+=x.length;}return r;};
+const BASE=[...Array(12)].map((_,i)=>11+i).concat([...Array(12)].map((_,i)=>31+i),[...Array(8)].map((_,i)=>64+i),[74,75,76,77]);
+// DLC records (ids confirmed on real saves). m = medals of a campaign, k = default kind while the record is not in the file yet
+const KNOWN={51:{k:'c',name:'Wayne Manor'},52:{k:'c',name:'Main Hall'},53:{k:'c',name:'Freight Train'},54:{k:'h',name:'Black Mask'},55:{k:'c',name:"Joker's Carnival"},56:{k:'c',name:'Iceberg Lounge'},57:{k:'c',name:'Batcave'},72:{k:'k',m:6,name:'Black Mask'},73:{k:'k',m:6,name:''}};
+
+function parseSgd(buf){
+  const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+  let p=0x28;const chunks=[];
+  while(p+16<=buf.length&&dv.getUint32(p)===0x9E2A83C1){
+    const bs=dv.getUint32(p+4),ut=dv.getUint32(p+12),n=Math.ceil(ut/bs);
+    let q=p+16;const bl=[];
+    for(let i=0;i<n;i++){bl.push([dv.getUint32(q),dv.getUint32(q+4)]);q+=8;}
+    const parts=[];
+    for(const [c,u] of bl){const o=lzoDecompress(buf.subarray(q,q+c));if(o.length!==u)throw new Error('e_block');parts.push(o);q+=c;}
+    chunks.push({start:p,end:q,data:cat(parts)});p=q;
+  }
+  if(!chunks.length)throw new Error('e_notsave');
+  return {chunks,end:p};
+}
+function readTable(c){
+  let st=-1;
+  for(let i=0;i+5<c.length;i++)if(c[i]===0&&c[i+1]===0&&c[i+2]===0&&c[i+3]>=36&&c[i+3]<=64&&c[i+4]===11){st=i+4;break;}
+  if(st<0)throw new Error('e_notable');
+  const n=c[st-1];let p=st;const recs=[];
+  for(let i=0;i<n;i++){
+    const r={id:c[p],p1:c[p+1],p2:c[p+2],p3:c[p+3],subs:[]};
+    const cnt=be(c,p+4);p+=8;
+    if(cnt>8)throw new Error('e_rec');
+    for(let j=0;j<cnt;j++){r.subs.push({A:be(c,p),B:be(c,p+4),mid:c.slice(p+8,p+16),mk:[c[p+16],c[p+17],c[p+18]]});p+=19;}
+    recs.push(r);
+  }
+  if(recs.some((r,i)=>i&&r.id<=recs[i-1].id)||!BASE.every(id=>recs.some(r=>r.id===id)))throw new Error('e_order');
+  return {st,end:p,recs};
+}
+function addKnown(tb){
+  for(const id in KNOWN)if(!tb.recs.some(r=>r.id===+id))tb.recs.push({id:+id,p1:1,p2:0,p3:0,subs:[],virtual:true});
+  tb.recs.sort((a,b)=>a.id-b.id);return tb;
+}
+const real=tb=>tb.recs.filter(r=>!(r.virtual&&!r.subs.length));
+function writeTable(c,tb){
+  const rs=real(tb),pre=c.slice(0,tb.st);wbe(pre,tb.st-4,rs.length);
+  const parts=[pre];
+  for(const r of rs){
+    const h=new Uint8Array(8);h[0]=r.id;h[1]=r.subs.length?0:r.p1;h[2]=r.p2;h[3]=r.p3;wbe(h,4,r.subs.length);parts.push(h);
+    for(const s of r.subs){const e=new Uint8Array(19);wbe(e,0,s.A);wbe(e,4,s.B);e.set(s.mid,8);e.set(s.mk,16);parts.push(e);}
+  }
+  parts.push(c.slice(tb.end));
+  return cat(parts);
+}
+function buildSgd(orig,parsed,newC0){
+  const comp=lzoStore(newC0);
+  const seg=new Uint8Array(24+comp.length),dv=new DataView(seg.buffer);
+  dv.setUint32(0,0x9E2A83C1);dv.setUint32(4,0x20000);dv.setUint32(8,comp.length);dv.setUint32(12,newC0.length);dv.setUint32(16,comp.length);dv.setUint32(20,newC0.length);
+  seg.set(comp,24);
+  const head=orig.slice(0,0x28);wbe(head,0x0c,seg.length);
+  const c1=parsed.chunks[1]?parsed.chunks[1].start:parsed.end;
+  const rest=orig.slice(c1,parsed.end);
+  const body=cat([head,seg,rest]);
+  const out=new Uint8Array(Math.max(orig.length,body.length));out.set(body);
+  return out;
+}
+const sig=tb=>JSON.stringify(real(tb).map(r=>[r.id,r.subs.map(s=>[s.A,s.B,s.mk.join()])]));
+const sameTable=(a,b)=>sig(a)===sig(b);
+// kind: c = combat, h = predator (hunter), k = campaign, u = unknown
+function kindOf(r){
+  const id=r.id;
+  if(id>=11&&id<=22)return 'c';if(id>=31&&id<=42)return 'h';
+  if((id>=64&&id<=71)||(id>=74&&id<=77))return 'k';
+  const s=r.subs[0];
+  if(s){if(s.mk[0]>3)return 'k';return s.A>0x7f000000?'h':'c';}
+  return KNOWN[id]?KNOWN[id].k:'u';
+}
+const cellOf=(r,k)=>r.subs.find(s=>s.mk[2]===k);
+const medalsOf=r=>r.subs.length?r.subs[0].mk[0]:(KNOWN[r.id]&&KNOWN[r.id].m)||9;
+// Apply the user's choices: rst = keys "id:character" to erase, sel = keys to close
+function applyEdits(t2,sel,rst,vc,vh){
+  for(const key of rst){
+    const [id,k]=key.split(':').map(Number),r=t2.recs.find(x=>x.id===id);if(!r)continue;
+    r.subs=r.subs.filter(s=>s.mk[2]!==k);
+    if(!r.subs.length){if(BASE.includes(id))r.p1=1;else r.virtual=true;}
+  }
+  for(const key of sel){
+    if(rst.has(key))continue;
+    const [id,k]=key.split(':').map(Number),r=t2.recs.find(x=>x.id===id),kd=kindOf(r),ex=cellOf(r,k);
+    if(kd==='c'){if(ex){ex.mk[0]=3;ex.A=ex.B=Math.max(ex.B,vc);}else r.subs.push({A:vc,B:vc,mid:new Uint8Array(8),mk:[3,0,k]});}
+    else if(kd==='h'){if(ex){ex.mk[0]=3;if(ex.B<vh){ex.B=vh;ex.A=(2147483647-vh*10)>>>0;}}else r.subs.push({A:(2147483647-vh*10)>>>0,B:vh,mid:new Uint8Array(8),mk:[3,0,k]});}
+    else if(!ex)r.subs.push({A:0,B:0,mid:new Uint8Array(8),mk:[medalsOf(r),0,k]});
+  }
+}
+//CORE-END
+
+const I18N={
+ru:{title:'Редактор испытаний «Месть Загадочника»',sub:'Файлы сейвов SaveX.sgd. Всё работает в браузере, файл никуда не отправляется.',
+w1:'Сначала сделай копию сейва.',w2:' Редактор пишет новый файл, а оригинал не трогает, но копия нужна на случай, если игра что-то не примет.',
+w3:'Число медалей записывается так же, как это делает сама игра. DLC-карты берутся из сейва или по известным номерам.',
+s1:'1. Открой свой Save0.sgd (или другой слот)',s2:'2. Значения для закрытия',vc:'Боевые, очки:',vh:'Охота, очки:',
+vn:'Боевые: порог золота не выше 60 000. Охота: значение примерное (у Женщины-Кошки на Meltdown Mayhem игра записала 20 000 при золоте). Если золото не засчиталось, увеличь число.',
+s3:'3. Отметь, что закрыть. Отмечены все пустые ячейки. Сними галочку с тех, что хочешь пройти сам (например, последнюю лёгкую в каждой категории). «Сброс» стирает результат, чтобы пройти карту заново.',
+s4:'4. Скачай новый файл',dl:'Скачать изменённый сейв',n4:'Положи файл в папку сейвов вместо старого (старый оставь копией). Загрузи игру и открой «Статистику», чтобы проверить медали.',
+done:'Готово: Save_edited.sgd. Переименуй его в имя сейва (например, Save0.sgd), оригинал оставь копией.',read:'Файл прочитан: ',err:'Ошибка: ',
+sec_c:'Боевые испытания',sec_h:'Испытания охотника',sec_k:'Кампании',sec_d:'DLC-карты (бой и охота вперемешку)',sec_dk:'DLC-кампании',
+rowC:'Бой',rowH:'Охота',rowK:'Кампания',dlcCamp:'DLC-кампания',tagC:'бой',tagH:'охота',map:'Карта',all:'все',none:'снять',rstAll:'сброс',
+med:'мед.',close:'закрыть',raise:'поднять',reset:'сброс',undo:'отмена',willReset:'будет сброшено',rowReset:'сбросить карту',
+h0:'Персонаж',h1:'Ранговые, базовые карты',h2:'Кампании, базовые',h3:'Всего (как в статистике)',of:'из',
+note:'Достижения: Бэтмен 24/48/72 ранговых и 36/72/108 кампаний, Женщина-Кошка 72 и 108 (базовые). Робин: 78 и 114, это базовые плюс его DLC (Black Mask, Freight Train и одна DLC-кампания). Найтвинг: 78 и 114 (Wayne Manor, Main Hall и одна DLC-кампания).',
+e_notsave:'Это не похоже на сейв Arkham City (.sgd)',e_notable:'Таблица испытаний не найдена в этом файле',e_rec:'Неожиданный формат записи',e_order:'Порядок испытаний не совпал с ожидаемым',e_block:'Размер блока не совпал',e_verify:'Проверка перед сохранением не прошла, файл не создан'},
+en:{title:"Riddler's Revenge challenge editor",sub:'SaveX.sgd save files. Everything runs in your browser; the file is never uploaded.',
+w1:'Back up your save first.',w2:' The editor writes a new file and leaves the original alone, but keep a backup in case the game rejects something.',
+w3:'Medal counts are written the same way the game writes them. DLC maps come from your save or from known ids.',
+s1:'1. Open your Save0.sgd (or another slot)',s2:'2. Values used when closing',vc:'Combat, points:',vh:'Predator, points:',
+vn:'Combat: the gold threshold is at most 60,000. Predator: an approximate value (the game stored 20,000 for a gold Catwoman run on Meltdown Mayhem). If gold is not awarded, raise the number.',
+s3:'3. Choose what to close. Every empty cell is ticked. Untick the ones you want to play yourself (for example the last easy one in each category). "Reset" erases a result so you can replay the map.',
+s4:'4. Download the new file',dl:'Download edited save',n4:'Put the file in your save folder in place of the old one (keep the old one as a backup). Start the game and open Statistics to check the medals.',
+done:'Done: Save_edited.sgd. Rename it to your save name (for example Save0.sgd) and keep the original as a backup.',read:'File loaded: ',err:'Error: ',
+sec_c:'Combat challenges',sec_h:'Predator challenges',sec_k:'Campaigns',sec_d:'DLC maps (combat and predator mixed)',sec_dk:'DLC campaigns',
+rowC:'Combat',rowH:'Predator',rowK:'Campaign',dlcCamp:'DLC campaign',tagC:'combat',tagH:'predator',map:'Map',all:'all',none:'none',rstAll:'reset',
+med:'medals',close:'close',raise:'raise',reset:'reset',undo:'undo',willReset:'will be reset',rowReset:'reset map',
+h0:'Character',h1:'Ranked, base maps',h2:'Campaigns, base',h3:'Total (as in Statistics)',of:'of',
+note:'Achievements: Batman 24/48/72 ranked and 36/72/108 campaign medals, Catwoman 72 and 108 (base maps). Robin 78 and 114: base plus his DLC (Black Mask, Freight Train and one DLC campaign). Nightwing 78 and 114 (Wayne Manor, Main Hall and one DLC campaign).',
+e_notsave:'This does not look like an Arkham City save (.sgd)',e_notable:'Challenge table not found in this file',e_rec:'Unexpected record format',e_order:'Challenge order differs from what was expected',e_block:'Block size mismatch',e_verify:'Pre-save check failed, no file was created'}};
+let lang='en';
+try{lang=localStorage.getItem('acl')||((navigator.language||'').toLowerCase().startsWith('ru')?'ru':'en');}catch(e){lang=(navigator.language||'').toLowerCase().startsWith('ru')?'ru':'en';}
+const t=k=>I18N[lang][k]??I18N.en[k]??k;
+const CHN={ru:['Бэтмен','Женщина-Кошка','Робин','Найтвинг'],en:['Batman','Catwoman','Robin','Nightwing']};
+const NAMES={33:'Meltdown Mayhem'};
+let orig,parsed,tb;const sel=new Set(),rst=new Set();
+const $=s=>document.querySelector(s);
+const errText=x=>I18N[lang][x.message]||x.message;
+const secOf=r=>{const k=kindOf(r);if(k==='u')return null;return BASE.includes(r.id)?k:(k==='k'?'dk':'d');};
+function state(r,k){
+  const s=cellOf(r,k),kd=kindOf(r);
+  if(!s)return {st:'open'};
+  if(kd==='k')return {st:'ok',v:s.mk[0],m:s.mk[0]};
+  return {st:s.mk[0]<3?'low':'ok',v:s.B,m:s.mk[0]};
+}
+function label(r,s,i){
+  if(BASE.includes(r.id))return `${t(s==='c'?'rowC':s==='h'?'rowH':'rowK')} ${i} <span class="mute">(id ${r.id}${NAMES[r.id]?', '+NAMES[r.id]:''})</span>`;
+  const kn=KNOWN[r.id]||{};
+  if(s==='dk')return `${t('dlcCamp')} ${r.id-71}${kn.name?' ('+kn.name+')':''} <span class="mute">(id ${r.id})</span>`;
+  const tag=r.subs.length?' · '+t(kindOf(r)==='h'?'tagH':'tagC'):'';
+  return `${kn.name||('DLC '+r.id)} <span class="mute">(id ${r.id}${tag})</span>`;
+}
+function render(){
+  const T=$('#tables');T.innerHTML='';
+  for(const s of ['c','h','k','d','dk']){
+    const rs=tb.recs.filter(r=>secOf(r)===s);if(!rs.length)continue;
+    const h=document.createElement('h2');h.className='cond';h.textContent=t('sec_'+s);T.appendChild(h);
+    const w=document.createElement('div');w.className='wrap';
+    let html=`<table><thead><tr><th>${t('map')}</th>`+CHN[lang].map((n,k)=>`<th>${n}<br><button class="s" data-a="all" data-s="${s}" data-k="${k}">${t('all')}</button><button class="s" data-a="none" data-s="${s}" data-k="${k}">${t('none')}</button><button class="s" data-a="rst" data-s="${s}" data-k="${k}">${t('rstAll')}</button></th>`).join('')+'</tr></thead><tbody>';
+    let bi=0;
+    for(const r of rs){
+      if(BASE.includes(r.id))bi++;
+      const any=r.subs.length>0;
+      html+=`<tr><td>${label(r,s,bi)}${any?` <button class="s" data-rr="${r.id}">${t('rowReset')}</button>`:''}</td>`;
+      for(let k=0;k<4;k++){
+        const st=state(r,k),key=r.id+':'+k;
+        if(rst.has(key))html+=`<td class="rs">↺ ${t('willReset')} <button class="s" data-u="${key}">${t('undo')}</button></td>`;
+        else if(st.st==='ok')html+=`<td class="ok">✓ ${s==='dk'||s==='k'?st.m+' '+t('med'):st.m+' '+t('med')+', '+st.v} <button class="s" data-r="${key}">${t('reset')}</button></td>`;
+        else if(st.st==='low')html+=`<td class="low"><label><input type="checkbox" data-key="${key}" ${sel.has(key)?'checked':''}> ${t('raise')} (${st.m}/3)</label> <button class="s" data-r="${key}">${t('reset')}</button></td>`;
+        else html+=`<td class="open"><label><input type="checkbox" data-key="${key}" ${sel.has(key)?'checked':''}> ${t('close')}</label></td>`;
+      }
+      html+='</tr>';
+    }
+    w.innerHTML=html+'</tbody></table>';T.appendChild(w);
+  }
+  summary();
+}
+function summary(){
+  const rows=CHN[lang].map((n,k)=>{
+    const rb=[0,0],cb=[0,0],tot=[0,0];
+    for(const r of tb.recs){
+      const kd=kindOf(r);if(kd==='u')continue;
+      const key=r.id+':'+k,s=cellOf(r,k),cur=s?s.mk[0]:0,aft=rst.has(key)?0:sel.has(key)?(kd==='k'?medalsOf(r):3):cur;
+      tot[0]+=cur;tot[1]+=aft;
+      if(BASE.includes(r.id)){const q=kd==='k'?cb:rb;q[0]+=cur;q[1]+=aft;}
+    }
+    return `<tr><td>${n}</td><td>${rb[0]} → ${rb[1]} ${t('of')} 72</td><td>${cb[0]} → ${cb[1]} ${t('of')} 108</td><td>${tot[0]} → ${tot[1]}</td></tr>`;
+  }).join('');
+  $('#sum').innerHTML=`<div class="wrap"><table><thead><tr><th>${t('h0')}</th><th>${t('h1')}</th><th>${t('h2')}</th><th>${t('h3')}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="mute">${t('note')}</p>`;
+}
+function resetSel(){
+  sel.clear();rst.clear();
+  for(const r of tb.recs){if(kindOf(r)==='u')continue;for(let k=0;k<4;k++)if(state(r,k).st!=='ok')sel.add(r.id+':'+k);}
+}
+function applyLang(){
+  document.documentElement.lang=lang;document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i);});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  if(tb)render();
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('acl',lang);}catch(e){}applyLang();}));
+$('#f').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const m=$('#msg');m.className='mute';m.textContent='';$('#app').hidden=true;
+  try{
+    orig=new Uint8Array(await f.arrayBuffer());
+    parsed=parseSgd(orig);tb=addKnown(readTable(parsed.chunks[0].data));
+    resetSel();render();$('#app').hidden=false;m.textContent=t('read')+f.name;
+  }catch(x){m.className='err';m.textContent=t('err')+errText(x);}
+});
+$('#tables').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.a){
+    const k=+d.k;
+    for(const r of tb.recs){if(secOf(r)!==d.s)continue;const key=r.id+':'+k,st=state(r,k).st;
+      if(d.a==='all'){if(st!=='ok'&&!rst.has(key))sel.add(key);}
+      else if(d.a==='none')sel.delete(key);
+      else if(cellOf(r,k)){rst.add(key);sel.delete(key);}}
+  }else if(d.r){rst.add(d.r);sel.delete(d.r);}
+  else if(d.u){rst.delete(d.u);}
+  else if(d.rr){const r=tb.recs.find(x=>x.id===+d.rr);for(let k=0;k<4;k++)if(cellOf(r,k)){rst.add(r.id+':'+k);sel.delete(r.id+':'+k);}}
+  else return;
+  render();
+});
+$('#tables').addEventListener('change',e=>{
+  const c=e.target;if(!c.dataset||!c.dataset.key)return;
+  if(c.checked){sel.add(c.dataset.key);rst.delete(c.dataset.key);}else sel.delete(c.dataset.key);
+  summary();
+});
+$('#dl').addEventListener('click',()=>{
+  const m=$('#msg2');m.className='mute';m.textContent='';
+  try{
+    const vc=Math.max(1,Math.floor(+$('#vc').value)||70000),vh=Math.max(1,Math.floor(+$('#vh').value)||20000);
+    const t2=addKnown(readTable(parsed.chunks[0].data));
+    applyEdits(t2,sel,rst,vc,vh);
+    const c0=writeTable(parsed.chunks[0].data,t2);
+    const out=buildSgd(orig,parsed,c0);
+    const chk=parseSgd(out),t3=readTable(chk.chunks[0].data);
+    if(!sameTable(t2,t3))throw new Error('e_verify');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out]));a.download='Save_edited.sgd';a.click();
+    m.textContent=t('done');
+  }catch(x){m.className='err';m.textContent=t('err')+errText(x);}
+});
+applyLang();
+</script>
+</body>
+</html>
